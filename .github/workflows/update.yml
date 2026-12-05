@@ -28,10 +28,20 @@ jobs:
           useradd -m builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
 
+      # UPSTREAM_TOKEN 是能读取全部上游仓库（含私有）的细粒度 PAT；
+      # 没配置时退回本仓库的 GITHUB_TOKEN，此时私有项目会因读不到 release 而跳过。
       - name: 汇总上游 release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_TOKEN || secrets.GITHUB_TOKEN }}
         run: su -m builder -c 'scripts/update-repo.sh'
+
+      - name: 说明令牌来源
+        run: |
+          if [ -n "${{ secrets.UPSTREAM_TOKEN }}" ]; then
+            echo "使用 UPSTREAM_TOKEN，可覆盖私有项目"
+          else
+            echo "::warning::未配置 UPSTREAM_TOKEN，私有项目的 release 读不到，本次只更新公开项目"
+          fi
 
       - name: 提交并推送
         env:

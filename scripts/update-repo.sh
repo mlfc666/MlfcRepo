@@ -64,9 +64,9 @@ while IFS=$'\t' read -r name kind repo x86_re arm_re; do
   fi
 
   log "$name ($repo)"
-  tag=$(gh release view --repo "$repo" --json tagName --jq .tagName 2>/dev/null || true)
-  if [ -z "$tag" ]; then
-    note "没有 release，跳过"
+  # 区分“确实没有 release”和“读不到仓库”：后者是令牌权限问题，不能静默跳过
+  if ! tag=$(gh release view --repo "$repo" --json tagName --jq .tagName 2>&1); then
+    note "读取 release 失败：$(printf '%s' "$tag" | head -2 | tr '\n' ' ')"
     continue
   fi
   ver=${tag#v}
