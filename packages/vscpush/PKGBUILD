@@ -1,0 +1,32 @@
+# Maintainer: Mlfc <1323230180@qq.com>
+
+pkgname=vscpush
+pkgver=0.4.1
+pkgrel=1
+pkgdesc='VS Code Server 高速下载与远程推送安装 CLI'
+arch=('x86_64' 'aarch64')
+url='https://github.com/mlfc666/vscpush'
+license=('MIT')
+depends=('glibc')
+options=('!strip')
+
+_repo='mlfc666/vscpush'
+
+case "$CARCH" in
+  x86_64)
+    _arch='amd64'
+    _sha='__SHA_X86_64__'
+    ;;
+  aarch64)
+    _arch='arm64'
+    _sha='__SHA_AARCH64__'
+    ;;
+esac
+
+source=("vscpush_${pkgver}_linux_${_arch}.tar.gz::https://github.com/${_repo}/releases/download/v${pkgver}/vscpush_${pkgver}_linux_${_arch}.tar.gz")
+sha256sums=("$_sha")
+
+package() {
+  install -Dm755 "$srcdir/vscpush_${pkgver}_linux_${_arch}/vscpush" \
+    "$pkgdir/usr/bin/vscpush"
+}

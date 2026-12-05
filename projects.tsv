@@ -1,0 +1,14 @@
+# 项目清单
+# 格式：name <TAB> kind <TAB> repo <TAB> x86_64 资产正则 <TAB> aarch64 资产正则
+#
+# kind=mirror   上游 release 直接带 Arch 包（.pkg.tar.zst），原样收进仓库
+# kind=pkgbuild 上游只给 tar.gz / deb，用 packages/<name>/PKGBUILD 重打包
+#
+# name 对 pkgbuild 项目是 packages/ 下的目录名。
+MlfcWorkbench	mirror	mlfc666/MlfcWorkbench	^mlfc-workbench_[0-9.]+_linux_amd64\.pkg\.tar\.zst$	^mlfc-workbench_[0-9.]+_linux_arm64\.pkg\.tar\.zst$
+cannjudge-go	mirror	mlfc666/cannjudge-go	^cannjudge_[0-9.]+_linux_amd64\.pkg\.tar\.zst$	^cannjudge_[0-9.]+_linux_arm64\.pkg\.tar\.zst$
+gdut-cli	mirror	mlfc666/gdut-cli	^gdut-cli_[0-9.]+_linux_amd64\.pkg\.tar\.zst$	^gdut-cli_[0-9.]+_linux_arm64\.pkg\.tar\.zst$
+clipocr	mirror	mlfc666/clipocr	^clipocr_[0-9.]+_linux_amd64\.pkg\.tar\.zst$	^clipocr_[0-9.]+_linux_arm64\.pkg\.tar\.zst$
+pot	mirror	mlfc666/pot-desktop-webkit41	^pot-[0-9.]+-1-x86_64\.pkg\.tar\.zst$	^pot-[0-9.]+-1-aarch64\.pkg\.tar\.zst$
+vscpush	pkgbuild	mlfc666/vscpush	^vscpush_[0-9.]+_linux_amd64\.tar\.gz$	^vscpush_[0-9.]+_linux_arm64\.tar\.gz$
+gdut-course-grab	pkgbuild	mlfc666/GdutCourseGrab	^GdutCourseGrab_[0-9.]+_amd64\.deb$	^GdutCourseGrab_[0-9.]+_arm64\.deb$

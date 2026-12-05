@@ -1,0 +1,65 @@
+# Maintainer: Mlfc <1323230180@qq.com>
+
+pkgname=gdut-course-grab
+pkgver=1.1.0
+pkgrel=1
+pkgdesc='广东工业大学抢课工具（Tauri 桌面应用）'
+arch=('x86_64' 'aarch64')
+url='https://github.com/mlfc666/GdutCourseGrab'
+license=('NOASSERTION')
+depends=('gtk3' 'webkit2gtk-4.1' 'libayatana-appindicator')
+options=('!strip')
+
+_repo='mlfc666/GdutCourseGrab'
+# 上游 release 的文件名与 tag 版本号不同步（tag v1.1.0、产物写 1.0.0），
+# 所以按实际资产名引用，由 scripts/update-repo.sh 维护。
+_tag='v1.1.0'
+_asset_x86_64='GdutCourseGrab_1.0.0_amd64.deb'
+_asset_aarch64='GdutCourseGrab_1.0.0_arm64.deb'
+
+case "$CARCH" in
+  x86_64)
+    _asset="$_asset_x86_64"
+    _sha='__SHA_X86_64__'
+    ;;
+  aarch64)
+    _asset="$_asset_aarch64"
+    _sha='__SHA_AARCH64__'
+    ;;
+esac
+
+source=("$_asset::https://github.com/${_repo}/releases/download/${_tag}/${_asset}")
+sha256sums=("$_sha")
+noextract=("$_asset")
+
+package() {
+  # .deb 的 data.tar.gz 就是完整的安装树：usr/bin/app、桌面项、图标
+  bsdtar -xOf "$srcdir/$_asset" data.tar.gz | bsdtar --no-same-owner -xf - -C "$pkgdir"
+
+  # 上游把可执行文件装成 usr/bin/app，这里改成与包名一致的名字
+  install -Dm755 "$pkgdir/usr/bin/app" "$pkgdir/usr/bin/$pkgname"
+  rm -f "$pkgdir/usr/bin/app"
+
+  # 桌面项里的 Exec/Icon 同步改名，否则启动器指向不存在的程序
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$pkgname.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=GdutCourseGrab
+Comment=广东工业大学抢课工具
+Exec=$pkgname
+Icon=$pkgname
+Terminal=false
+Categories=Utility;Network;
+StartupWMClass=GdutCourseGrab
+EOF
+  rm -f "$pkgdir/usr/share/applications/GdutCourseGrab.desktop"
+
+  # 图标统一换成包名，hicolor 各尺寸都保留
+  local icon size
+  while IFS= read -r -d '' icon; do
+    # size 已经是 $pkgdir 下的绝对路径，不能再拼一次 $pkgdir
+    size=${icon%/apps/app.png}
+    install -Dm644 "$icon" "${size}/apps/$pkgname.png"
+    rm -f "$icon"
+  done < <(find "$pkgdir/usr/share/icons" -type f -name 'app.png' -print0 2>/dev/null)
+}

@@ -1,0 +1,49 @@
+name: Update repo
+
+on:
+  schedule:
+    # 每天 04:00 CST（UTC 20:00）
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [upstream-release]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: 安装打包工具
+        run: |
+          pacman -Syu --noconfirm --needed archlinux-keyring
+          pacman -S --noconfirm --needed base-devel git github-cli libarchive
+
+      - uses: actions/checkout@v4
+
+      - name: 建一个非 root 用户（makepkg 拒绝 root）
+        run: |
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+
+      - name: 汇总上游 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: su builder -c 'scripts/update-repo.sh'
+
+      - name: 提交并推送
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有变化"
+            exit 0
+          fi
+          git commit -m "chore: 同步上游 release 产物"
+          git push
