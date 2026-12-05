@@ -9,7 +9,7 @@ sudo tee -a /etc/pacman.conf <<'EOF'
 
 [mlfcrepo]
 SigLevel = Optional TrustAll
-Server = https://mlfc666.github.io/MlfcRepo/$arch
+Server = https://mlfc666.github.io/MlfcRepo/repo/$arch
 EOF
 
 sudo pacman -Sy
