@@ -15,6 +15,7 @@ cd "$ROOT"
 WORK="$ROOT/.work"
 : "${ARCHS:=x86_64 aarch64}"
 TARGETS=("$@")
+FAILED=0
 
 mkdir -p "$WORK/assets" repo/x86_64 repo/aarch64
 
@@ -67,6 +68,7 @@ while IFS=$'\t' read -r name kind repo x86_re arm_re; do
   # 区分“确实没有 release”和“读不到仓库”：后者是令牌权限问题，不能静默跳过
   if ! tag=$(gh release view --repo "$repo" --json tagName --jq .tagName 2>&1); then
     note "读取 release 失败：$(printf '%s' "$tag" | head -2 | tr '\n' ' ')"
+    FAILED=$((FAILED + 1))
     continue
   fi
   ver=${tag#v}
@@ -158,5 +160,11 @@ for arch in $ARCHS; do
   cp "$dir/mlfcrepo.files.tar.gz" "$dir/mlfcrepo.files"
   rm -f "$dir/mlfcrepo.db.tar.gz" "$dir/mlfcrepo.files.tar.gz"
 done
+
+if ((FAILED > 0)); then
+  printf '%d 个项目读不到 release（多半是令牌权限问题）\n' "$FAILED" >&2
+  # CI 里打开 STRICT，让这种静默跳过变成明确的失败
+  [ "${STRICT:-0}" = "1" ] && exit 1
+fi
 
 log "完成"

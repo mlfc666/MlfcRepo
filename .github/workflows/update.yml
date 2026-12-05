@@ -33,6 +33,7 @@ jobs:
       - name: 汇总上游 release
         env:
           GH_TOKEN: ${{ secrets.UPSTREAM_TOKEN || secrets.GITHUB_TOKEN }}
+          STRICT: "1"
         run: su -m builder -c 'scripts/update-repo.sh'
 
       - name: 说明令牌来源
