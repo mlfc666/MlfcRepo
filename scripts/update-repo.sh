@@ -93,6 +93,13 @@ while IFS=$'\t' read -r name kind repo x86_re arm_re; do
     fi
 
     # ---- pkgbuild：下载资产，生成 PKGBUILD，打包 ----
+    # 版本没变就不重建：makepkg 产物带构建时间戳，重复构建会让仓库每天多一次无意义提交
+    pkg=$(sed -n 's/^pkgname=//p' "packages/$name/PKGBUILD")
+    if compgen -G "repo/$arch/${pkg}-${ver}-"*.pkg.tar.zst >/dev/null; then
+      note "$arch: 已有 ${pkg}-${ver}，跳过重建"
+      continue
+    fi
+
     cache="$WORK/assets/$asset"
     if [ ! -f "$cache" ]; then
       gh release download "$tag" --repo "$repo" -p "$asset" -O "$cache" --clobber \
@@ -132,6 +139,14 @@ for arch in $ARCHS; do
   pkgs=("$dir"/*.pkg.tar.zst)
   shopt -u nullglob
   ((${#pkgs[@]})) || continue
+
+  # 包集合没变就不重建：repo-add 的产物带时间戳，重建会让仓库每天多一次提交
+  fp=$(find "$dir" -maxdepth 1 -name '*.pkg.tar.zst' -printf '%f %s\n' | sort | sha256sum | cut -d' ' -f1)
+  if [ -f "$dir/.db-fingerprint" ] && [ "$(cat "$dir/.db-fingerprint")" = "$fp" ] && [ -f "$dir/mlfcrepo.db" ]; then
+    log "$arch 数据库无变化（${#pkgs[@]} 个包）"
+    continue
+  fi
+  printf '%s\n' "$fp" > "$dir/.db-fingerprint"
 
   log "重建 $arch 数据库（${#pkgs[@]} 个包）"
   ( cd "$dir" && rm -f mlfcrepo.db mlfcrepo.files mlfcrepo.db.tar.gz mlfcrepo.files.tar.gz \
