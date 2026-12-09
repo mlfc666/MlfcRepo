@@ -1,0 +1,43 @@
+# Maintainer: Mlfc <1323230180@qq.com>
+
+pkgname=godwit
+pkgver=1.45.1
+pkgrel=1
+pkgdesc='原生邮件客户端：AI 助手、插件与 MCP 支持'
+arch=('x86_64' 'aarch64')
+url='https://godwit.email'
+license=('Apache-2.0')
+depends=('gtk3' 'webkit2gtk-4.1')
+options=('!strip')
+
+# 上游的 GitHub release 没有附带任何资产，Linux 产物发布在官方下载站，
+# 只有 deb（没有 Arch 包），所以这里从 deb 重打包。
+case "$CARCH" in
+  x86_64)
+    _debarch='amd64'
+    _sha='__SHA_X86_64__'
+    ;;
+  aarch64)
+    _debarch='arm64'
+    _sha='__SHA_AARCH64__'
+    ;;
+esac
+
+_url="https://dl.godwit.email/${pkgname}_${pkgver}_${_debarch}.deb"
+
+source=("${pkgname}_${pkgver}_${_debarch}.deb::${_url}")
+sha256sums=("$_sha")
+noextract=("${pkgname}_${pkgver}_${_debarch}.deb")
+
+package() {
+  # deb 的 data.tar.gz 就是完整的安装树：
+  #   /opt/godwit/{godwit,libSqlitecore.so,.mygo-files}
+  #   /usr/share/applications/godwit.desktop
+  #   /usr/share/icons/hicolor/{256x256,512x512}/apps/godwit.png
+  bsdtar -xOf "$srcdir/${pkgname}_${pkgver}_${_debarch}.deb" data.tar.gz \
+    | bsdtar --no-same-owner -xf - -C "$pkgdir"
+
+  # 上游只装到 /opt，没有进 PATH；补一个命令入口，方便从终端启动。
+  install -dm755 "$pkgdir/usr/bin"
+  ln -s /opt/godwit/godwit "$pkgdir/usr/bin/$pkgname"
+}

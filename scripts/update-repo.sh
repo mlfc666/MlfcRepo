@@ -76,10 +76,16 @@ while IFS=$'\t' read -r name kind repo x86_re arm_re; do
 
   for arch in $ARCHS; do
     if [ "$arch" = x86_64 ]; then re=$x86_re; else re=$arm_re; fi
-    asset=$(asset_for "$repo" "$tag" "$re")
-    if [ -z "$asset" ]; then
-      note "$arch: 无匹配资产"
-      continue
+
+    # pkgbuild-url 的产物地址由 PKGBUILD 自己拼（上游没把资产放在 release 里），
+    # 这里不去 release 找，asset 留到下面下载时再确定。
+    asset=''
+    if [ "$kind" != pkgbuild-url ]; then
+      asset=$(asset_for "$repo" "$tag" "$re")
+      if [ -z "$asset" ]; then
+        note "$arch: 无匹配资产"
+        continue
+      fi
     fi
 
     if [ "$kind" = mirror ]; then
@@ -102,19 +108,35 @@ while IFS=$'\t' read -r name kind repo x86_re arm_re; do
       continue
     fi
 
-    cache="$WORK/assets/$asset"
-    if [ ! -f "$cache" ]; then
-      gh release download "$tag" --repo "$repo" -p "$asset" -O "$cache" --clobber \
-        || { note "$arch: 下载失败 $asset"; continue; }
-    fi
-    sha=$(sha256sum "$cache" | cut -d' ' -f1)
-
+    # 先把 PKGBUILD 复制过去并写入版本，pkgbuild-url 类项目要用它拼 URL
     build="$WORK/build/$name-$arch"
     rm -rf "$build"
     mkdir -p "$build"
     cp "packages/$name/PKGBUILD" "$build/"
-
     sed -i "s|^pkgver=.*|pkgver=$ver|" "$build/PKGBUILD"
+
+    if [ "$kind" = pkgbuild-url ]; then
+      # PKGBUILD 里的 _url 模板已含新 pkgver，source 出来拿到真实地址
+      url=$(CARCH=$arch bash -c "source '$build/PKGBUILD' >/dev/null 2>&1; printf '%s' \"\$_url\"")
+      if [ -z "$url" ]; then
+        note "$arch: PKGBUILD 没有给出 _url"
+        continue
+      fi
+      asset=$(basename "$url")
+    fi
+
+    cache="$WORK/assets/$asset"
+    if [ ! -f "$cache" ]; then
+      if [ "$kind" = pkgbuild-url ]; then
+        curl -fsSL --retry 3 -o "$cache" "$url" \
+          || { note "$arch: 下载失败 $url"; continue; }
+      else
+        gh release download "$tag" --repo "$repo" -p "$asset" -O "$cache" --clobber \
+          || { note "$arch: 下载失败 $asset"; continue; }
+      fi
+    fi
+    sha=$(sha256sum "$cache" | cut -d' ' -f1)
+
     sed -i "s|^_tag=.*|_tag='$tag'|" "$build/PKGBUILD" || true
     sed -i "s|^_asset_${arch}=.*|_asset_${arch}='$asset'|" "$build/PKGBUILD" || true
     case "$arch" in
