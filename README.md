@@ -13,7 +13,7 @@ Server = https://mlfc666.github.io/MlfcRepo/repo/$arch
 EOF
 
 sudo pacman -Sy
-sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-grab pot
+sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-grab pot r2-bin
 ```
 
 ## 包含的软件
@@ -27,8 +27,9 @@ sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-gra
 | `pot` | 划词翻译工具（WebKitGTK 4.1 分支） | 上游 release 的 Arch 包 |
 | `vscpush` | VS Code Server 高速下载与远程推送 CLI | 用 `packages/vscpush` 重打包 |
 | `gdut-course-grab` | 广东工业大学抢课工具（Tauri） | 用 `packages/gdut-course-grab` 重打包 |
+| `r2-bin` | Cloudflare R2 / S3 / MinIO 桌面客户端（Tauri） | `mlfc666/r2` 从上游 .deb 重打包的 Arch 包 |
 
-架构：`x86_64`、`aarch64`。
+架构：`x86_64`、`aarch64`（`r2-bin` 只有 `x86_64`，上游没有 Linux arm 资产）。
 
 ## 自动更新
 
@@ -57,6 +58,7 @@ scripts/update-repo.sh vscpush         # 只更新一个
 
 1. 在 `projects.tsv` 加一行：
    - 上游 release 直接带 `.pkg.tar.zst` → `kind=mirror`，填 `linux_amd64` / `linux_arm64` 资产的正则
+     （某个架构上游不提供就写 `-`，这一栏会被跳过）
    - 只有 tar.gz/deb → `kind=pkgbuild`，并在 `packages/<name>/PKGBUILD` 写重打包脚本
 2. 跑一次 `scripts/update-repo.sh <name>` 验证
 3. 提交
