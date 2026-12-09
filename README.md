@@ -13,7 +13,7 @@ Server = https://mlfc666.github.io/MlfcRepo/repo/$arch
 EOF
 
 sudo pacman -Sy
-sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-grab pot r2-bin
+sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-grab pot r2-bin uuyc-kde-native
 ```
 
 ## 包含的软件
@@ -28,8 +28,9 @@ sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-gra
 | `vscpush` | VS Code Server 高速下载与远程推送 CLI | 用 `packages/vscpush` 重打包 |
 | `gdut-course-grab` | 广东工业大学抢课工具（Tauri） | 用 `packages/gdut-course-grab` 重打包 |
 | `r2-bin` | Cloudflare R2 / S3 / MinIO 桌面客户端（Tauri） | `mlfc666/r2` 从上游 .deb 重打包的 Arch 包 |
+| `uuyc-kde-native` | 网易 UU 远程官方原生 Linux 客户端（`uuyc-bin`）的 KDE Plasma Wayland 兼容层 | 上游 release 的 Arch 包 |
 
-架构：`x86_64`、`aarch64`（`r2-bin` 只有 `x86_64`，上游没有 Linux arm 资产）。
+架构：`x86_64`、`aarch64`（`r2-bin`、`uuyc-kde-native` 只有 `x86_64`）。
 
 ## 自动更新
 
