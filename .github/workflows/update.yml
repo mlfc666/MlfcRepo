@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# 同一时刻只跑一个更新：两次运行同时提交会互相把对方的推送顶掉
+concurrency:
+  group: update-repo
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -57,4 +62,21 @@ jobs:
             exit 0
           fi
           git commit -m "chore: 同步上游 release 产物"
-          git push
+
+          # 有人在运行期间手动 push（或上一次运行刚提交）时，直接 push 会被拒。
+          # 先 rebase 到远端再试；二进制产物冲突时放弃合并，宁可这次失败也不写坏仓库。
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "✓ 已推送（第 $attempt 次尝试）"
+              exit 0
+            fi
+            echo "推送被拒，rebase 后重试（第 $attempt 次）"
+            if ! git pull --rebase --autostash origin master; then
+              git rebase --abort 2>/dev/null || true
+              echo "::error::rebase 失败（多为产物文件冲突），请手动处理"
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "::error::三次重试后仍未推送成功"
+          exit 1
