@@ -94,6 +94,22 @@ while IFS=$'\t' read -r name kind repo x86_re arm_re; do
       fi
       gh release download "$tag" --repo "$repo" -p "$asset" -O "repo/$arch/$asset" --clobber \
         || { note "$arch: 下载失败 $asset"; continue; }
+      # GitHub 单文件上限是 100 MiB。少数上游包用 xz 压缩，压缩率比 zstd 低，
+      # 超过上限时在这里无损转成 xz -9e；包内的元数据与文件名保持不变。
+      limit=104857600
+      if [ "$(stat -c %s "repo/$arch/$asset")" -ge "$limit" ]; then
+        note "$arch: $asset 达到 GitHub 100 MiB，重压"
+        tmp="$WORK/assets/recompress-${asset}"
+        mkdir -p "$WORK/assets"
+        if xz -dc "repo/$arch/$asset" | xz -T0 -9e -c > "$tmp" 2>/dev/null &&
+           [ "$(stat -c %s "$tmp")" -lt "$limit" ]; then
+          mv -f "$tmp" "repo/$arch/$asset"
+          note "$arch: 重压后 $(stat -c %s "repo/$arch/$asset") bytes"
+        else
+          rm -f "$tmp"
+          note "$arch: 重压后仍超过上限，保留原文件"
+        fi
+      fi
       prune_old "$arch" "$asset"
       note "$arch: + $asset"
       continue
