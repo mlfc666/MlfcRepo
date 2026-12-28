@@ -44,8 +44,9 @@ sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-gra
 3. 重建 `repo/<arch>/mlfcrepo.db`
 4. 有变化就提交并推回本仓库
 
-也就是说：**任意一个上游仓库发了新版本，这里第二天自动跟上**，不需要手动操作。
-想要立刻更新，就在 Actions 里点一次 `Update repo`。
+也就是说：**任意一个上游仓库发了新版本，这里很快就会自动跟上**，不需要手动操作。
+`quiet-md-builds` / `godwit-builds` 在发布新 tag 的产物后还会主动 `repository_dispatch` 通知本仓库，
+因此不用等到第二天的定时任务；想要立刻更新，也可以在 Actions 里点一次 `Update repo`。
 
 ## 本地手动更新
 
@@ -72,4 +73,6 @@ scripts/update-repo.sh vscpush         # 只更新一个
 - 包**未签名**，所以用 `SigLevel = Optional TrustAll`。这是自建仓库的常规做法；
   要更严格可以自己签包后收紧 SigLevel。
 - 上游仓库更新后，`pkgver` 跟随上游 release tag；上游没打 tag 的项目不会出现在这里。
+- `quiet-md-builds` 和 `godwit-builds` 只跟上游正式 release tag，每天北京时间 00:00 检查一次，
+  发现新 tag 才构建并发布；没有新 tag 时不会构建。
 - 仓库只保留每个包的最新版本，旧包在更新时自动删除，避免 git 历史无限膨胀。
