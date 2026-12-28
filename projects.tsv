@@ -17,3 +17,4 @@ r2-ffmpeg-bin	mirror	mlfc666/r2	^r2-ffmpeg_[0-9.]+_linux_amd64\.pkg\.tar\.zst$	-
 uuyc-kde-native	mirror	mlfc666/uuyc-kde-native	^uuyc-kde-native_[0-9.]+_linux_amd64\.pkg\.tar\.zst$	-
 quiet-md	mirror	mlfc666/quiet-md-builds	^quiet-md-.+-[0-9]+-x86_64\.pkg\.tar\.zst$	^quiet-md-.+-[0-9]+-aarch64\.pkg\.tar\.zst$
 echo-music	mirror	hoowhoami/EchoMusic	^EchoMusic-.+-linux-x64\.pkg\.tar\.zst$	^EchoMusic-.+-linux-aarch64\.pkg\.tar\.zst$
+godwit	mirror	mlfc666/godwit-builds	^godwit-.+-[0-9]+-x86_64\.pkg\.tar\.zst$	^godwit-.+-[0-9]+-aarch64\.pkg\.tar\.zst$

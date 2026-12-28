@@ -13,7 +13,7 @@ Server = https://mlfc666.github.io/MlfcRepo/repo/$arch
 EOF
 
 sudo pacman -Sy
-sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-grab pot cfr2-bin uuyc-kde-native echo-music
+sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-grab pot cfr2-bin uuyc-kde-native quiet-md godwit echo-music
 ```
 
 ## 包含的软件
@@ -29,6 +29,8 @@ sudo pacman -S mlfc-workbench cannjudge gdut-cli clipocr vscpush gdut-course-gra
 | `gdut-course-grab` | 广东工业大学抢课工具（Tauri） | 用 `packages/gdut-course-grab` 重打包 |
 | `cfr2-bin` | Cloudflare R2 / S3 / MinIO 桌面客户端（Tauri），命令 `cfr2`（避开 radare2 的 `r2`） | `mlfc666/r2` 从上游 .deb 重打包的 Arch 包 |
 | `uuyc-kde-native` | 网易 UU 远程官方原生 Linux 客户端（`uuyc-bin`）的 KDE Plasma Wayland 兼容层 | 上游 release 的 Arch 包 |
+| `quiet-md` | 本地优先的笔记编辑器与命令行客户端 | `mlfc666/quiet-md-builds` 上游 release 的 Arch 包 |
+| `godwit` | 本地优先的邮件客户端 | `mlfc666/godwit-builds` 上游 release 的 Arch 包 |
 | `echo-music` | EchoMusic：简约的第三方酷狗概念版音乐播放器 | `hoowhoami/EchoMusic` 上游 release 的 Arch 包 |
 
 架构：`x86_64`、`aarch64`（`cfr2-bin`、`uuyc-kde-native` 只有 `x86_64`）。
